@@ -1,0 +1,13 @@
+/*
+  Cache-Control: no-cache, no-transform
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: no-referrer
+/*.mra
+  Content-Type: application/octet-stream
+  Content-Disposition: attachment
+/catalog.mrc
+  Content-Type: application/octet-stream
+/store.cfg
+  Content-Disposition: attachment
+/index.json
+  Access-Control-Allow-Origin: *

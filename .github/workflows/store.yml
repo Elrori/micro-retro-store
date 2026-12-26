@@ -1,0 +1,53 @@
+name: Publish MicroRetro Store
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: micro-retro-store-production
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    if: github.repository == 'Elrori/micro-retro-store' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Build apps and catalogs only
+        run: |
+          python -m pip install Pillow==11.3.0
+          python tools/build_store.py
+          python tools/check_store.py out/pages
+      - uses: actions/upload-artifact@v4
+        with:
+          name: MicroRetro-Apps
+          path: out/pages/
+          if-no-files-found: error
+          retention-days: 7
+      - name: Check Pages credentials
+        env:
+          TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          ACCOUNT: ${{ secrets.CLOUDFLARE_ACCOUNT_ID || vars.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          if [[ -z "$TOKEN" || -z "$ACCOUNT" ]]; then
+            echo "::error::Set CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID in repository Actions secrets, then re-run this job."
+            exit 1
+          fi
+      - name: Publish to Cloudflare Pages
+        uses: cloudflare/wrangler-action@9acf94ace14e7dc412b076f2c5c20b8ce93c79cd
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID || vars.CLOUDFLARE_ACCOUNT_ID }}
+          command: pages deploy out/pages --project-name=micro-retro-store --branch=main --commit-dirty=true
+      - name: Verify live catalogs and apps
+        run: python tools/check_store.py out/pages --live
