@@ -1,0 +1,7 @@
+{
+  "id": "game2048",
+  "title": "2048",
+  "desc": "方向键移动同数方块，合成 2048。A 撤销一步，START 重新开始，B 退出并保存。",
+  "category": "益智游戏", "version": 5,
+  "screen": "square"
+}
