@@ -89,10 +89,14 @@ jobs:
               sleep 8
             done
           done
-      - name: Ensure private tools are not published or redirected
+      - name: Check retired URLs lead only to the storefront
         shell: bash
         run: |
           for path in serial serial.html; do
-            code=$(curl -sS --max-time 15 -o /dev/null -w '%{http_code}' "https://micro-retro-store.pages.dev/$path")
-            test "$code" = 404
+            for attempt in {1..8}; do
+              result=$(curl -sS --max-time 15 -o /dev/null -w '%{http_code} %{redirect_url}' "https://micro-retro-store.pages.dev/$path")
+              if [[ "$result" == "302 https://micro-retro-web.pages.dev/" ]]; then break; fi
+              if [[ "$attempt" == 8 ]]; then echo "$path: $result"; exit 1; fi
+              sleep 8
+            done
           done
