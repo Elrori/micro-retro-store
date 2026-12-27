@@ -89,3 +89,10 @@ jobs:
               sleep 8
             done
           done
+      - name: Ensure private tools are not published or redirected
+        shell: bash
+        run: |
+          for path in serial serial.html; do
+            code=$(curl -sS --max-time 15 -o /dev/null -w '%{http_code}' "https://micro-retro-store.pages.dev/$path")
+            test "$code" = 404
+          done
