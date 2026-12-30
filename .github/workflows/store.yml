@@ -102,7 +102,7 @@ jobs:
           done
       - name: Install EdgeOne CLI
         run: |
-          npm install --prefix "$RUNNER_TEMP/eo" --no-audit --no-fund edgeone
+          npm install --prefix "$RUNNER_TEMP/eo" --no-audit --no-fund edgeone@1.7.15
           "$RUNNER_TEMP/eo/node_modules/.bin/edgeone" --version
       - name: Publish to Tencent EdgeOne Pages
         env:
@@ -111,3 +111,15 @@ jobs:
           : "${EDGEONE_API_TOKEN:?Set EDGEONE_API_TOKEN in Actions secrets}"
           "$RUNNER_TEMP/eo/node_modules/.bin/edgeone" pages deploy ./out/pages \
             --name micro-retro-store --env production --token "$EDGEONE_API_TOKEN"
+      - name: Verify EdgeOne catalogs and apps
+        shell: bash
+        run: |
+          cd out/pages
+          for file in index.json index.txt catalog.mrc store.cfg *.mra *.png; do
+            for attempt in {1..6}; do
+              if curl --max-time 15 -fsS "https://micro-retro-store.edgeone.run/$file" -o "$RUNNER_TEMP/asset" &&
+                 cmp -s "$RUNNER_TEMP/asset" "$file"; then break; fi
+              if [[ "$attempt" == 6 ]]; then echo "EdgeOne production mismatch: $file"; exit 1; fi
+              sleep 8
+            done
+          done
