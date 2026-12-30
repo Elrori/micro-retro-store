@@ -100,3 +100,14 @@ jobs:
               sleep 8
             done
           done
+      - name: Install EdgeOne CLI
+        run: |
+          npm install --prefix "$RUNNER_TEMP/eo" --no-audit --no-fund edgeone
+          "$RUNNER_TEMP/eo/node_modules/.bin/edgeone" --version
+      - name: Publish to Tencent EdgeOne Pages
+        env:
+          EDGEONE_API_TOKEN: ${{ secrets.EDGEONE_API_TOKEN }}
+        run: |
+          : "${EDGEONE_API_TOKEN:?Set EDGEONE_API_TOKEN in Actions secrets}"
+          "$RUNNER_TEMP/eo/node_modules/.bin/edgeone" pages deploy ./out/pages \
+            --name micro-retro-store --env production --token "$EDGEONE_API_TOKEN"
