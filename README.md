@@ -1,8 +1,8 @@
 # MicroRetro 应用商店
 
-[商店网页](https://micro-retro-web.pages.dev) · [EdgeOne 目录](https://micro-retro-store.edgeone.run/index.json) · [Cloudflare 目录](https://micro-retro-store.pages.dev/index.json)
+[商店网页](https://micro-retro-web.pages.dev) · [应用目录](https://micro-retro-store.pages.dev/index.json)
 
-推送 main 或手动运行 Publish MicroRetro Store 会生成完整应用目录、图标和 MRA 安装包，先发布到 Cloudflare Pages，校验通过后再将同一份产物发布到腾讯云 EdgeOne Pages。两个平台的项目名均为 micro-retro-store。商店仓库还需设置 Actions Secret `EDGEONE_API_TOKEN`。固件仓库单独发布网页，商店发布无需访问私有仓库。两个项目各自配置 Actions Secrets 中的 CLOUDFLARE_ACCOUNT_ID 和 CLOUDFLARE_API_TOKEN（目标账户 Cloudflare Pages 编辑权限）。
+推送 main 或手动运行 Publish MicroRetro Store 会生成完整应用目录、图标和 MRA 安装包，上传至 Cloudflare Pages 项目 micro-retro-store。固件仓库单独发布网页，商店发布无需访问私有仓库。两个项目各自配置 Actions Secrets 中的 CLOUDFLARE_ACCOUNT_ID 和 CLOUDFLARE_API_TOKEN（目标账户 Cloudflare Pages 编辑权限）。
 
 ## 添加应用
 
@@ -21,6 +21,6 @@ python tools/check_store.py out/pages
 
 ## 发布安全
 
-只有本仓库 main 分支的推送和手动运行会发布。构建任务不引用部署密钥。发布任务使用新的运行环境，只下载本次构建的静态产物，不检出仓库或运行仓库脚本。两个上传步骤分别接收各自平台的令牌。部署后逐个下载目录、安装包和图标，与本次构建逐字节比对。EdgeOne 默认域名若返回 HTTP 401，工作流会警告并跳过该站的文件比对，发布成功也不能说明设备可下载。绑定公开域名后，将 Actions 变量 `EDGEONE_STORE_ORIGIN` 设为该域名的 HTTPS 地址（不带路径），即可强制校验该站，任何下载或内容错误都会使工作流失败。`store.cfg` 仍指向 Cloudflare，测试 EdgeOne 请直接访问 `https://micro-retro-store.edgeone.run/catalog.mrc` 和 `/<id>.mra`。
+只有本仓库 main 分支的推送和手动运行会发布。构建任务不引用 Cloudflare 密钥。发布任务使用新的运行环境，只下载本次构建的静态产物，不检出仓库或运行仓库脚本。只有上传步骤接收 Cloudflare 令牌。
 
 请用独立的 Pages 编辑令牌，限制到目标账户。对外部贡献使用拉取请求，合并前检查工作流、打包脚本、应用权限和跳转规则。建议为 main 启用分支保护，并限制能修改工作流的人员。工作流本身的变更仍可能影响密钥，不能用任务隔离替代代码审核。
