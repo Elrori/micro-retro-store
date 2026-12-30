@@ -21,6 +21,6 @@ python tools/check_store.py out/pages
 
 ## 发布安全
 
-只有本仓库 main 分支的推送和手动运行会发布。构建任务不引用部署密钥。发布任务使用新的运行环境，只下载本次构建的静态产物，不检出仓库或运行仓库脚本。两个上传步骤分别接收各自平台的令牌。部署后逐个下载目录、安装包和图标，与本次构建逐字节比对。`store.cfg` 仍指向 Cloudflare，测试 EdgeOne 请直接访问 `https://micro-retro-store.edgeone.run/catalog.mrc` 和 `/<id>.mra`。
+只有本仓库 main 分支的推送和手动运行会发布。构建任务不引用部署密钥。发布任务使用新的运行环境，只下载本次构建的静态产物，不检出仓库或运行仓库脚本。两个上传步骤分别接收各自平台的令牌。部署后逐个下载目录、安装包和图标，与本次构建逐字节比对。EdgeOne 默认域名若返回 HTTP 401，工作流会警告并跳过该站的文件比对，发布成功也不能说明设备可下载。绑定公开域名后，将 Actions 变量 `EDGEONE_STORE_ORIGIN` 设为该域名的 HTTPS 地址（不带路径），即可强制校验该站，任何下载或内容错误都会使工作流失败。`store.cfg` 仍指向 Cloudflare，测试 EdgeOne 请直接访问 `https://micro-retro-store.edgeone.run/catalog.mrc` 和 `/<id>.mra`。
 
 请用独立的 Pages 编辑令牌，限制到目标账户。对外部贡献使用拉取请求，合并前检查工作流、打包脚本、应用权限和跳转规则。建议为 main 启用分支保护，并限制能修改工作流的人员。工作流本身的变更仍可能影响密钥，不能用任务隔离替代代码审核。

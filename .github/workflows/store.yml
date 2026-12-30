@@ -113,13 +113,34 @@ jobs:
             --name micro-retro-store --env production --token "$EDGEONE_API_TOKEN"
       - name: Verify EdgeOne catalogs and apps
         shell: bash
+        env:
+          STORE_ORIGIN: ${{ vars.EDGEONE_STORE_ORIGIN }}
         run: |
           cd out/pages
+          origin=${STORE_ORIGIN:-https://micro-retro-store.edgeone.run}
+          origin=${origin%/}
+          [[ "$origin" =~ ^https://[a-zA-Z0-9.-]+$ ]] || exit 1
+          # The provider's default domain may require browser authentication.
+          if [[ -z "$STORE_ORIGIN" ]]; then
+            apps=(*.mra)
+            restricted=false
+            for file in catalog.mrc index.txt index.json "${apps[0]}"; do
+              status=$(curl -sS --max-time 15 -o /dev/null -w '%{http_code}' "$origin/$file")
+              echo "$file: HTTP $status"
+              if [[ "$status" == 401 ]]; then restricted=true; fi
+            done
+            if [[ "$restricted" == true ]]; then
+              echo "::warning::EdgeOne deployed but anonymous access requires authentication. Set EDGEONE_STORE_ORIGIN to a public HTTPS origin. Device downloads unverified."
+              echo "EdgeOne default domain returned HTTP 401. Device downloads unverified." >> "$GITHUB_STEP_SUMMARY"
+              exit 0
+            fi
+          fi
           for file in index.json index.txt catalog.mrc store.cfg *.mra *.png; do
             for attempt in {1..6}; do
-              if curl --max-time 15 -fsS "https://micro-retro-store.edgeone.run/$file" -o "$RUNNER_TEMP/asset" &&
+              if curl --max-time 15 -fsS "$origin/$file" -o "$RUNNER_TEMP/asset" &&
                  cmp -s "$RUNNER_TEMP/asset" "$file"; then break; fi
               if [[ "$attempt" == 6 ]]; then echo "EdgeOne production mismatch: $file"; exit 1; fi
               sleep 8
             done
           done
+          echo "Verified all EdgeOne store assets at $origin" >> "$GITHUB_STEP_SUMMARY"
