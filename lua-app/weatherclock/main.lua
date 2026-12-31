@@ -2,6 +2,7 @@
 -- 原版布局：左白右橙大数字、小秒数、城市/空气胶囊、60px 像素天气图标、
 -- 顶部轮播、日期星期、底部温湿度条、右下角 10 帧旋转太空人。
 local d = require("display")
+local ui = require("ui")
 local sys = require("system")
 local screen = require("screen")
 local kv = require("storage")
@@ -89,23 +90,7 @@ local function same_list(a, b)
 end
 
 -- ---------- 文本辅助 ----------
-local function fit(s, maxw, size)
-  if d.text_width(s, size) <= maxw then return s end
-  local ell = "…"
-  local ew = d.text_width(ell, size)
-  local out = ""
-  for ch in s:gmatch("[%z\1-\127\194-\244][\128-\191]*") do
-    if d.text_width(out .. ch, size) + ew > maxw then break end
-    out = out .. ch
-  end
-  return out .. ell
-end
-
-local function text_center(cx, cy, s, color, size)
-  local m = d.text_metrics(s, size)
-  d.text(math.floor(cx - m.ink_x - m.ink_w / 2 + 0.5),
-    math.floor(cy - m.ink_y - m.ink_h / 2 + 0.5), s, color, size)
-end
+local fit, text_center = ui.fit, ui.label
 
 local function text_left(x, cy, s, color, size)
   local m = d.text_metrics(s, size)
@@ -269,7 +254,7 @@ local function publish(full)
     S.slide_i = 1
     S.banner_t0 = nowm
     S.slide_t0 = nowm
-    S.slide_off = 22
+    S.slide_off = ui.animations and 22 or 0
   end
   if full then d.invalidate() else d.invalidate(8, 44, 154, 34) end
 end
@@ -659,6 +644,7 @@ local function tick_clock()
 end
 
 local function tick_animation(dt, nowm)
+  if not ui.animations then return end
   S.anim_acc = S.anim_acc + (dt or 33)
   local moved = false
   while S.anim_acc >= 37 do
@@ -677,7 +663,7 @@ local function tick_banner(nowm)
   if S.slide_i > n then S.slide_i = 1 end
   local elapsed = nowm - S.slide_t0
   local off = 0
-  if elapsed < 240 then
+  if ui.animations and elapsed < 240 then
     local p = elapsed / 240
     off = math.floor(22 * (1 - p) * (1 - p) + 0.5)
   end
@@ -689,7 +675,7 @@ local function tick_banner(nowm)
     S.banner_t0 = nowm
     S.slide_i = (S.slide_i % n) + 1
     S.slide_t0 = nowm
-    S.slide_off = 22
+    S.slide_off = ui.animations and 22 or 0
     if S.page == "main" then d.invalidate(8, 44, 154, 34) end
   end
 end

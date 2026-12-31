@@ -1,6 +1,7 @@
 -- MicroRetro DeskClock | three vector dials for a square display
 local D,T,K=require("display"),require("time"),require("storage")
 local S,W,B,sys=require("screen"),require("wifi"),require("battery"),require("system")
+local ui=require("ui")
 local themes={
  {"晨光",0xfff2dc,0xfffcf6,0x583622,0xe75c2d,0xfad7aa},
  {"海风",0xdff4f4,0xf9ffff,0x17475b,0x008477,0xaedddf},
@@ -98,15 +99,15 @@ function on_render()
     local state=epoch and "手动" or info.sync_state=="error" and "校时异常" or
         info.synced and (info.connected and "已校时" or "离线") or now and "系统时间" or "等待校时"
     if editor then
-        text(120,7,"时间设置",ink,"normal")
+        ui.label(120,18,"时间设置",ink,"normal")
         for i,v in ipairs(editor) do
             local x,y=8+(i-1)%3*76,39+(i-1)//3*60
             D.round_rect(x,y,72,54,12,focus==i and accent or face)
             local c=focus==i and bg or ink
-            text(x+36,y+5,labels[i],c)
-            text(x+36,y+26,i==1 and string.format("%s%02d:%02d",v<0 and "-" or "+",math.abs(v)//60,math.abs(v)%60) or string.format("%02d",v),c)
+            ui.label(x+36,y+15,labels[i],c)
+            ui.label(x+36,y+37,i==1 and string.format("%s%02d:%02d",v<0 and "-" or "+",math.abs(v)//60,math.abs(v)%60) or string.format("%02d",v),c)
         end
-        text(120,161,errorText or state.." · 手动时间仅本次有效",ink)
+        ui.label(120,170,ui.fit(errorText or state.." · 手动时间仅本次有效",224),ink)
         text(120,181,"左右选择  上下调整",ink)
         text(120,201,"A 保存  B 返回",ink)
         text(120,220,"长按 A 连接已保存的网络",accent)

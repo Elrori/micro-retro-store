@@ -5,7 +5,7 @@ local tiles,score,best,won,previous,dialog
 local anim,age,waiting,saveIn,mask
 local bonus,bonusAge=0,0
 local SLIDE,END=110,245
-local theme=require("mrui")
+local theme=require("ui")
 local ink,muted,paper=theme.text,theme.muted,theme.bg
 local palette={0xfff8e9,0xffe099,0xffb563,0xfa864a,0xf56140,0xdf4146,
                0xf59c25,0xd47923,0x36a594,0x247c81,0x146462,0x61518a}

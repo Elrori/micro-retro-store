@@ -74,13 +74,6 @@ def bundle(root, libraries, game, binary=None):
                 raise ValueError(f"Invalid or duplicate module: {key}")
             modules[key] = path.read_text(encoding="utf-8-sig")
     main = (root / "main.lua").read_text(encoding="utf-8-sig")
-    # Include only referenced DevKit helpers. App-local modules take precedence.
-    shared = Path(__file__).resolve().parent / "lua"
-    for key, path in (("mrui", shared / "mrui.lua"),
-                      ("mrpalette", shared / "mrpalette.lua")):
-        pattern = rf"""\brequire\s*\(?\s*['"]{key}['"]"""
-        if key not in modules and any(re.search(pattern, src) for src in [main, *modules.values()]):
-            modules[key] = path.read_text(encoding="utf-8")
     chunks = ["""local factories, cache, resources = {}, {}, {}
 local function require(name)
     if cache[name] == nil then

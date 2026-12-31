@@ -4,6 +4,8 @@
 
 推送 main 或手动运行 Publish MicroRetro Store 会生成完整应用目录、图标和 MRA 安装包，上传至 Cloudflare Pages 项目 micro-retro-store。固件仓库单独发布网页，商店发布无需访问私有仓库。两个项目各自配置 Actions Secrets 中的 CLOUDFLARE_ACCOUNT_ID 和 CLOUDFLARE_API_TOKEN（目标账户 Cloudflare Pages 编辑权限）。
 
+当前应用需要内置 LuaOS UI 2 的固件。使用同版 DevKit 预览，通过 `require("ui")` 调用公共控件，商店打包器只打包应用自己的模块。
+
 ## 添加应用
 
 1. 在 lua-app/<id>/ 放置 main.lua、正方形 icon.png、meta.json，资源和模块分别放入 assets/、lib/。应用私有配置用 storage 接口。
